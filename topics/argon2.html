@@ -2,8 +2,10 @@
 
 <p>
 	Argon2 is a newer family of password hashing algorithms. It is designed to be memory-intensive to
-	thwart attacks using GPUs and other dedicated hardware. I recommend using Argon2id with at least
-	16MiB of memory, 3 iterations, and 1 degree of parallelism.
+	thwart attacks using GPUs and other dedicated hardware. I recommend using Argon2id with memory
+	size <code>m</code> of 131,072 (128 KiB), iteration <code>t</code> of 1, parallelism
+	<code>p</code> of 1. This takes around 60ms per hash or around 16 hashes/second on a single CPU
+	thread.
 </p>
 
 <p>
@@ -13,36 +15,60 @@
 </p>
 
 <p>
-	The algorithm is configured using 3 main parameters. First is the memory size, which determines
-	the size of memory each process uses. Doubling the memory size doubles the runtime. Ideally this
-	should be larger than 128MiB to truly see the benefits on Argon2 but this is unrealistic for most
-	web applications. Next is the iteration count. If you're using Argon2id, use a minimum of 3
-	iterations. Finally, the degree of parallelism. This dictates the number of parallel threads
-	utilized per hashing operation. While increasing parallelism speeds up individual execution times,
-	it doesn't affect the number of overall concurrent hashing operations your server can handle. I
-	recommend always using a value of 1 to maximize total server throughput.
+	Argon2's main defense against cracking attempts is its configurable memory requirement. GPUs are
+	significantly more efficient at pure computational workloads, but they're still limited by their
+	memory bandwidth and memory size. Initially, memory bandwidth becomes the bottleneck. Beyond a
+	certain point, however, the GPU runs out of memory to perform additional calculations, even if it
+	still has sufficient memory bandwidth. At this point, performance degrades quadratically, as the
+	GPU has to do twice the work with half the capacity. Based on benchmarks, this threshold appears
+	to be somewhere around 64 to 128 MiB for most modern GPUs. Since CPUs don't run into either of
+	these limitations, Argon2 helps narrow the performance gap between CPUs and GPUs, especially when
+	the memory requirement is high enough to trigger the quadratic slowdown.
 </p>
 
 <p>
-	Argon2 can also be configured to output any size of data, but it is typically set to 32 bytes.
+	The algorithm is configured using 3 main parameters: memory size <code>m</code>, iterations
+	<code>t</code>, and degree of parallelism <code>p</code>. <code>m</code> determines the size of
+	the memory block used during hashing in KiB. This will be the main parameter to configure. This
+	roughly equates to memory usage. Increasing it also increases the computatation time (more or less
+	proportionally). <code>t</code> sets the number of internal hashing rounds. Increasing this value
+	increases the computation time without increasing memory usage like <code>m</code>. It should be
+	at least 1 for Argon2id and Argon2d, and at least 3 for Argon2i to provide protection against
+	time-memory tradeoff (TMTO) attacks. <code>p</code> sets the number of parallel threads utilized
+	per hashing operation. It does not make the hash more computationally expensive but makes it
+	faster to compute the hash if CPU threads are available. For servers, this should be set to 1 to
+	make scaling easier and performance more predictable. For local applications, use a larger value
+	like 4 to take advantage of otherwise idle CPU threads.
+</p>
+
+<p>
+	<p>
+		Again, Argon2's main defense against cracking attacks is its high memory requirement. As such,
+		<code>m</code> should be set as high as possible. Only increase <code>t</code> when
+		<code>m</code> cannot be increased further due to memory constraints and you have a target
+		hashing time to reach.
+	</p>
+</p>
+
+<p>
+	The output hash size can also be configured with tag length <code>T</code>, but it is typically
+	set to 32 bytes.
 </p>
 
 <p>
 	There is no standardized output format but the PHC string format is often used. It takes the form:
 </p>
 
-<pre><code>$argon2id$v=19$m=MEMORY,t=ITERATION,p=PARALLELISM$SALT$HASH</code></pre>
+<pre><code>$argon2id$v=19$m=M,t=T,p=P$SALT$HASH</code></pre>
 
 <p>
-	where <code>MEMORY</code> is the memory in KiB, <code>ITERATION</code> is the iteration count,
-	<code>PARALLELISM</code>
-	is the degree of parallelism, <code>SALT</code> is the salt encoded in base64, and
+	where <code>SALT</code> is the salt encoded in base64, and
 	<code>HASH</code>
 	is the hash encoded in base64.
 </p>
 
 <p>
-	The fastest consumer-grade GPU (RTX 5090) can calculate about 10,000 hashes/second and the fastest
-	enterprise-grade GPU (H100) can calculate about 20,000 hashes/second at the recommended
+	The fastest consumer-grade GPU (RTX 5090) can calculate about 4,000 hashes/second and the fastest
+	enterprise-grade GPU (H100) can calculate about 8,000 hashes/second at the recommended
 	configuration. The H100s cost about $2 to $5 per hour to rent.
 </p>
