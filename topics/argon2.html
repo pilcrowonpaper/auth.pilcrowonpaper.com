@@ -4,8 +4,8 @@
 	Argon2 is a newer family of password hashing algorithms. It is designed to be memory-intensive to
 	thwart attacks using GPUs and other dedicated hardware. I recommend using Argon2id with memory
 	size <code>m</code> of 131,072 (128 KiB), iteration <code>t</code> of 1, parallelism
-	<code>p</code> of 1. This takes around 60ms per hash or around 16 hashes/second on a single CPU
-	thread.
+	<code>p</code>
+	of 1. This takes around 60ms per hash or around 16 hashes/second on a single CPU thread.
 </p>
 
 <p>
@@ -42,12 +42,11 @@
 </p>
 
 <p>
-	<p>
-		Again, Argon2's main defense against cracking attacks is its high memory requirement. As such,
-		<code>m</code> should be set as high as possible. Only increase <code>t</code> when
-		<code>m</code> cannot be increased further due to memory constraints and you have a target
-		hashing time to reach.
-	</p>
+	Again, Argon2's main defense against cracking attacks is its high memory requirement. As such,
+	<code>m</code>
+	should be set as high as possible. Only increase <code>t</code> when
+	<code>m</code>
+	cannot be increased further due to memory constraints and you have a target hashing time to reach.
 </p>
 
 <p>
