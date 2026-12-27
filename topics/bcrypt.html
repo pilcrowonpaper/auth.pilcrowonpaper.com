@@ -3,7 +3,23 @@
 <p>
 	Bcrypt is one of the oldest password-hashing algorithm still commonly in used. It is configured
 	using a single cost (work) parameter where increasing this value by 1 doubles the computational
-	workload. I recommend setting the cost factor to at least 10.
+	workload. I recommend setting the cost factor to at least 10, which takes around 40ms per hash or
+	about 25 hashes/second on a CPU thread.
+</p>
+
+<p>
+	<p>
+		Although bcrypt was introduced in 1999, it has stood the test of time because its properties
+		make it difficult to accelerate on GPUs. It performs many random memory reads and writes, which
+		aren't much of an issue on CPUs, where only a relatively small number of operations are
+		performed at any given time. On GPUs, however, these unpredictable memory accesses make it
+		difficult to benefit from optimization techniques such as L1–L3 caching. As a result, bcrypt
+		performs similarly to Argon2 on GPUs while requiring only a tiny 4 KiB block of memory per
+		operation. However, this small memory requirement comes with its own drawbacks. It makes bcrypt
+		more susceptible to acceleration using dedicated hardware such as FPGAs and ASICs. Even on GPUs,
+		recent implementations make heavy use of shared memory, a programmable memory pool that allows
+		direct read and write access, effectively bypassing the limitations of global memory.
+	</p>
 </p>
 
 <p>
